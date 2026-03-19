@@ -1,0 +1,874 @@
+:root {
+    --bg-color: #e3f2fd;
+    --bg-gradient: linear-gradient(135deg, #90caf9 0%, #42a5f5 50%, #1e88e5 100%);
+    --primary-color: #1976d2;
+    --primary-glow: rgba(25, 118, 210, 0.6);
+    --text-color: #0d47a1;
+    --glass-bg: rgba(255, 255, 255, 0.25);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Lato', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    background-color: var(--bg-color);
+    /* Fallback */
+    /* Dynamic Background Image defaults */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: var(--text-color);
+    font-family: var(--font-body);
+    transition: background-image 0.5s ease-in-out;
+}
+
+/* Dark overlay for better readability against image backgrounds */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.15);
+    /* Reduced overlay for better visibility */
+    backdrop-filter: blur(5px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Modals */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+background: rgba(135, 206, 235, 0.85);
+    /* Skyblue overlay */
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    transition: opacity 0.3s;
+}
+
+.modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+    display: none;
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid var(--primary-color);
+    padding: 2rem;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(135, 206, 235, 0.3);
+    max-width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    width: 400px;
+}
+
+/* Login */
+.glass-input {
+    width: 100%;
+    padding: 12px;
+    margin: 1rem 0;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--primary-color);
+    border-radius: 12px;
+    color: var(--text-color);
+    font-size: 1rem;
+    outline: none;
+}
+
+.glass-input::placeholder {
+    color: rgba(136, 14, 79, 0.5);
+}
+
+.glass-input:focus {
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.error-msg {
+    color: #d32f2f;
+    font-size: 0.9rem;
+    height: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Header */
+.glass-header {
+    position: absolute;
+    /* Keep it absolute so canvas can go under if needed, but usually we want it on top */
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 0.8rem;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--primary-color);
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    /* Changed to space-between for logout button */
+    align-items: center;
+}
+
+.header-content {
+    text-align: center;
+    flex-grow: 1;
+    /* Center title */
+}
+
+h1 {
+    font-family: var(--font-heading);
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.subtitle {
+    font-size: 0.7rem;
+    opacity: 0.8;
+    letter-spacing: 1px;
+    color: var(--text-color);
+}
+
+/* Canvas */
+#game-canvas-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    /* Use flex to center canvas */
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    /* Canvas size is controlled by JS, but we ensure it doesn't overflow container trivially */
+    max-width: 100%;
+    max-height: 100%;
+}
+
+#puzzle-canvas {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* Admin & History Tables */
+.admin-panel {
+    width: 95%;
+    /* Wider on mobile */
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+background: #e3f2fd;
+    /* Skyblue light */
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 0.5rem;
+}
+
+.table-wrapper {
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    /* Smaller font for mobile */
+}
+
+th,
+td {
+    padding: 0.8rem 0.5rem;
+    text-align: left;
+border-bottom: 1px solid rgba(135, 206, 235, 0.2);
+}
+
+th {
+    color: var(--primary-color);
+    position: sticky;
+    top: 0;
+    background: #e3f2fd;
+    font-weight: bold;
+    z-index: 10;
+}
+
+/* Buttons */
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0 10px;
+}
+
+.logout-btn-header {
+    font-size: 1.1rem;
+    padding: 8px 12px;
+}
+
+.primary-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px var(--primary-glow);
+    background: #c51162;
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 var(--primary-glow);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 20, 147, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 20, 147, 0);
+    }
+}
+
+/* Install Promo on Login */
+.install-promo {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.install-promo p {
+    font-size: 0.8rem;
+    margin: 0;
+    color: var(--text-color);
+    opacity: 0.9;
+}
+
+.install-promo-btn {
+    background: white;
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+    padding: 0.5rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.install-promo-btn:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* Floating Install Trigger (if needed elsewhere) */
+.install-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background: var(--primary-color);
+    color: white;
+    border: 3px solid white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 500;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s;
+}
+
+.install-btn:active {
+    transform: scale(0.9);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Utility for text-link */
+.text-link {
+    color: var(--primary-color);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+/* Custom Alert/Confirm Dialog Styles could be added here if not using system alerts,
+   but we'll use a modal for the history and logout confirm. */
+
+.delete-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+    padding: 5px;
+}
+
+.delete-btn:hover {
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 2px red);
+}
+
+.delete-cell {
+    text-align: center;
+}
+
+/* Completed Image Container */
+#completed-image-container {
+    margin: 1rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#completed-image {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Download Buttons */
+.download-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+}
+
+.download-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px var(--primary-glow);
+    background: #c51162;
+}
+
+.download-btn:active {
+    transform: scale(0.95);
+}
+
+/* Levels Button in Header */
+.levels-btn-header {
+    font-size: 1.2rem;
+    margin-right: 10px;
+    padding: 8px 12px;
+}
+
+/* Levels Panel */
+.levels-panel {
+    width: 95%;
+    max-width: 600px;
+    max-height: 90vh;
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid var(--primary-color);
+}
+
+.levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    padding: 15px;
+    overflow-y: auto;
+    max-height: 65vh;
+    scroll-behavior: smooth;
+}
+
+.level-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 2px solid var(--primary-color);
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.level-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px var(--primary-glow);
+}
+
+.level-card.completed {
+    border-color: #4caf50;
+    background: rgba(76, 175, 80, 0.1);
+}
+
+.level-card.current {
+    border-color: var(--primary-color);
+    background: rgba(255, 20, 147, 0.1);
+}
+
+.level-card.locked {
+    border-color: #ccc;
+    background: rgba(200, 200, 200, 0.3);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.level-card.locked:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.level-number {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.level-status {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.level-card.completed .level-status {
+    color: #4caf50;
+}
+
+.level-card.current .level-status {
+    color: var(--primary-color);
+}
+
+.level-card.locked .level-status {
+    color: #888;
+}
+
+.level-image {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.level-card.locked .level-image {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+/* Hide image for current level */
+.level-card.current .level-image {
+    display: none;
+}
+
+/* Lock icon for current level - positioned between title and play button */
+.level-card.current::after {
+    content: "🔒";
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    pointer-events: none;
+    z-index: 1;
+}
+
+.level-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.level-action-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.level-action-btn:hover {
+    background: #c51162;
+    transform: scale(1.05);
+}
+
+.level-card.locked .level-action-btn {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* ==================== CELEBRATION SCREEN STYLES ==================== */
+
+/* Celebration Modal - Full screen with dark background */
+#celebration-modal {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #0a0c1a;
+    z-index: 5000;
+    overflow: hidden;
+}
+
+/* Starfield background for celebration */
+#celebration-modal .stars,
+#celebration-modal .stars::before,
+#celebration-modal .stars::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: 
+        radial-gradient(1.5px at 15% 30%, #ffe6a0 90%, transparent),
+        radial-gradient(1px at 72% 45%, #ffb3d9 90%, transparent),
+        radial-gradient(2px at 8% 80%, #ffffff 90%, transparent),
+        radial-gradient(1px at 91% 17%, #ffb3d9 90%, transparent),
+        radial-gradient(2px at 43% 92%, #ffb6c1 90%, transparent),
+        radial-gradient(1.5px at 67% 11%, #ffffff 90%, transparent),
+        radial-gradient(1px at 34% 58%, #ff99cc 90%, transparent);
+    opacity: 0.6;
+    z-index: 0;
+}
+
+#celebration-modal .stars::before { 
+    transform: translateY(-8px); 
+    filter: blur(0.4px); 
+}
+
+#celebration-modal .stars::after { 
+    transform: translateY(10px); 
+    filter: blur(0.8px); 
+}
+
+/* Canvas for fireworks */
+#celebration-modal #fireCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 5;
+    pointer-events: auto;
+}
+
+/* Center Card - Completion Message */
+#celebration-modal .center-card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(10, 18, 40, 0.65);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 215, 100, 0.3);
+    border-radius: 48px;
+    padding: 28px 40px;
+    text-align: center;
+    box-shadow: 0 30px 50px -10px #00000080, 0 0 0 1px #ffd96630 inset, 0 0 40px #aaccff40;
+    z-index: 20;
+    pointer-events: none;
+    min-width: 320px;
+}
+
+#celebration-modal .game-complete-title {
+    font-size: clamp(28px, 6vw, 56px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    background: linear-gradient(130deg, #ffd966, #ffb347, #ff866b, #b084ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 15px #ffb34780, 0 0 40px #b084ff60;
+    letter-spacing: -0.02em;
+}
+
+#celebration-modal .sub-message {
+    font-size: 1.3rem;
+    margin: 0;
+    color: #d6e4ff;
+    text-shadow: 0 4px 12px #00000050;
+    font-weight: 400;
+}
+
+#celebration-modal .small-note {
+    margin-top: 18px;
+    font-size: 0.9rem;
+    opacity: 0.85;
+    letter-spacing: 0.3px;
+}
+
+/* Magic Cursor */
+#celebration-modal .magic-cursor {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100;
+    transform: translate(-50%, -50%);
+    left: 0;
+    top: 0;
+    filter: drop-shadow(0 0 12px #df9eff);
+    display: none;
+}
+
+#celebration-modal .cursor-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #faa, #a6f, #6cf, #ffd966, #faa);
+    mask: radial-gradient(circle at 50% 50%, transparent 7px, black 8px);
+    -webkit-mask: radial-gradient(circle at 50% 50%, transparent 7px, black 8px);
+    animation: spin-cursor 1.6s linear infinite;
+}
+
+#celebration-modal .cursor-core {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 20px #fffa, 0 0 30px #c896ff;
+    animation: pulse-core 1.2s infinite alternate;
+}
+
+@keyframes spin-cursor { 
+    to { transform: rotate(360deg); } 
+}
+
+@keyframes pulse-core { 
+    from { width: 8px; height: 8px; opacity: 0.9; } 
+    to { width: 14px; height: 14px; opacity: 1; } 
+}
+
+/* Hint Text */
+#celebration-modal .hint-text {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.85rem;
+    background: #121a2faa;
+    padding: 6px 18px;
+    border-radius: 60px;
+    backdrop-filter: blur(4px);
+    border: 0.5px solid #8a9fd1;
+    color: #cbd5ff;
+    z-index: 25;
+    white-space: nowrap;
+}
+
+/* Celebration Controls */
+#celebration-modal .celebration-controls {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+}
+
+#celebration-modal .celebration-controls .primary-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border-radius: 25px;
+    cursor: pointer;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+    margin-top: 0;
+}
+
+#celebration-modal .celebration-controls .primary-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.spark {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #fff, 0 0 20px #ffea00;
+    pointer-events: none;
+    z-index: 9999;
+    animation: spark-anim 1s ease-out forwards;
+}
+
+@keyframes spark-anim {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+}
+
+/* PWA Install Dialog */
+.pwa-dialog {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.pwa-dialog-content {
+    background: linear-gradient(135deg, rgba(20, 20, 20, 0.95), rgba(40, 40, 40, 0.95));
+    border: 2px solid var(--primary-color);
+    border-radius: 15px;
+    padding: 30px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(25, 118, 210, 0.3);
+    animation: dialogAppear 0.5s ease-out;
+}
+
+@keyframes dialogAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pwa-dialog h3 {
+    font-family: var(--font-heading);
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    font-size: 1.8rem;
+}
+
+.pwa-dialog p {
+    margin-bottom: 25px;
+    line-height: 1.6;
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+.pwa-dialog-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.pwa-dialog-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    min-width: 100px;
+}
+
+.pwa-dialog .install-btn {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.pwa-dialog .install-btn:hover {
+    background-color: #c51162;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(25, 118, 210, 0.4);
+}
+
+.pwa-dialog .cancel-btn {
+    background-color: transparent;
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.pwa-dialog .cancel-btn:hover {
+    background-color: rgba(25, 118, 210, 0.1);
+    transform: translateY(-3px);
+}

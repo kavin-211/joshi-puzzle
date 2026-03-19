@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Joshi</title>
+    <link rel="stylesheet" href="style.css?v=4">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a0b1c">
+    <!-- iOS PWA Support -->
+    <link rel="apple-touch-icon" href="assets/images/stage_3.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Joshi">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- jsPDF Library for PDF download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- PWA Install Dialog -->
+        <div class="pwa-dialog" id="pwaDialog">
+            <div class="pwa-dialog-content">
+                <h3>Install App</h3>
+                <p>Do you want to install the <strong>Joshi Puzzle</strong> app on your device?</p>
+                <p>This will allow you to access the game offline and get a better experience.</p>
+                <div class="pwa-dialog-buttons">
+                    <button class="pwa-dialog-btn install-btn" id="installButton">Install</button>
+                    <button class="pwa-dialog-btn cancel-btn" id="cancelButton">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Modal -->
+        <div id="login-modal" class="modal hidden">
+            <div class="glass-panel login-panel">
+                <h2>Welcome</h2>
+                <p>Please sign in to continue your journey.</p>
+                <form id="login-form">
+                    <input type="email" id="email-input" placeholder="Enter Your Email" class="glass-input" required>
+                    <div id="login-error" class="error-msg"></div>
+                    <button type="submit" class="primary-btn pulse">Login</button>
+                </form>
+                
+                <!-- Install Promo -->
+                <div class="install-promo">
+                    <p>Install & play for better experience</p>
+                    <button id="login-install-btn" class="install-promo-btn">Install</button>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <img src="https://res.cloudinary.com/dkla3wpga/image/upload/v1769528682/logo_silzy5.png" style="border-radius: 50%; height: 40px; width: 40px; display: inline; cursor: pointer;" class="install-logo pulse" id="installLogo" title="Double-click to install app"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Modal (For logged in users) -->
+        <div id="start-modal" class="modal hidden">
+            <div class="glass-panel">
+                <h2>Welcome Back!</h2>
+                <p>Ready to continue?</p>
+                <button id="start-btn" class="primary-btn pulse">Start to Play</button>
+            </div>
+        </div>
+
+        <!-- Game Interface -->
+        <div id="game-interface" class="hidden">
+            <header class="glass-header" id="main-header">
+                <button id="back-btn" class="icon-btn" title="Back">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+<h1 id="level-title">Level 1</h1>
+                    <!-- <span class="subtitle">Double tap title for Admin</span> -->
+                </div>
+                <button id="theme-btn" class="icon-btn" title="Theme">
+                    <i class="fas fa-palette"></i>
+                </button>
+            </header>
+            
+            <div id="game-canvas-container">
+                <canvas id="puzzle-canvas"></canvas>
+            </div>
+
+            <!-- Level Complete Modal -->
+            <div id="complete-modal" class="modal hidden">
+                <div class="glass-panel">
+                    <h2>Beautiful!</h2>
+                    <p>Memory Restored.</p>
+                    
+                    <!-- Completed Image Display -->
+                    <div id="completed-image-container">
+                        <img id="completed-image" src="" alt="Completed Puzzle">
+                    </div>
+                    
+                    <!-- Download Buttons -->
+                    <div class="download-buttons">
+                        <button id="download-png-btn" class="download-btn">Download PNG</button>
+                        <button id="download-pdf-btn" class="download-btn">Download PDF</button>
+                    </div>
+                    
+                    <button id="next-level-btn" class="primary-btn pulse">Next Level</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-modal" class="modal hidden" style="z-index: 2000;">
+            <div class="glass-panel admin-panel">
+                <div class="admin-header">
+                    <h2>Admin Dashboard</h2>
+                    <button id="close-admin" class="icon-btn">×</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Level</th>
+                                <th>Last Active</th>
+                                <th>Installed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tbody">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin User History Modal -->
+        <div id="history-modal" class="modal hidden" style="z-index: 3000;">
+            <div class="glass-panel admin-panel">
+                <div class="admin-header">
+                    <h2 id="history-user-title">User History</h2>
+                    <button id="close-history" class="icon-btn">×</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>In-Time</th>
+                                <th>Out-Time</th>
+                                <th>Duration</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logout Confirmation Modal -->
+        <div id="logout-confirm-modal" class="modal hidden" style="z-index: 4000;">
+            <div class="glass-panel">
+                <h2>Logout</h2>
+                <p>Are you sure you want to logout?</p>
+                <div style="margin-top: 1.5rem; display: flex; justify-content: space-around;">
+                    <button id="cancel-logout-btn" class="primary-btn" style="background: transparent; border: 1px solid var(--primary-color); color: var(--text-color);">Cancel</button>
+                    <button id="confirm-logout-btn" class="primary-btn">Logout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Levels Modal -->
+        <div id="levels-modal" class="modal hidden" style="z-index: 3500;">
+            <div class="glass-panel levels-panel">
+                <div class="admin-header">
+                    <h2>Levels</h2>
+                    <div>
+                        <button id="settings-btn" class="icon-btn" title="Settings" style="margin-right: 10px;"><i class="fas fa-cog"></i></button>
+                        <button id="logout-btn" class="icon-btn hidden" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+                <div id="levels-grid" class="levels-grid">
+                    <!-- Level cards injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden" style="z-index: 3600;">
+            <div class="glass-panel">
+                <div class="admin-header">
+                    <h2>Settings</h2>
+                    <button id="close-settings" class="icon-btn">×</button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <button id="about-btn" class="primary-btn">About</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Modal -->
+        <div id="about-modal" class="modal hidden" style="z-index: 3700;">
+            <div class="glass-panel" style="max-height: 80vh; overflow-y: auto;">
+                <div class="admin-header">
+                    <h2>Game Guidance</h2>
+                    <button id="close-about" class="icon-btn">×</button>
+                </div>
+                <div style="text-align: left; margin-top: 1rem; line-height: 1.6;">
+                    <p><strong>Welcome to Puzzle Master!</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Select a level from the Levels screen.</li>
+                        <li>Drag and drop pieces to assemble the puzzle.</li>
+                        <li>Pieces will snap into place when placed correctly near their original position.</li>
+                        <li>You can change the game theme using the palette icon in the game screen.</li>
+                        <li>Complete stages to unlock the next level and download options.</li>
+                        <li>Have fun!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theme Modal -->
+        <div id="theme-modal" class="modal hidden" style="z-index: 3600;">
+            <div class="glass-panel levels-panel">
+                <div class="admin-header">
+                    <h2>Select Theme</h2>
+                    <button id="close-theme" class="icon-btn">×</button>
+                </div>
+                <div id="theme-grid" class="levels-grid">
+                    <!-- Themes injected by JS -->
+                </div>
+                <button id="apply-theme-btn" class="primary-btn" style="margin-top: 1rem; width: 100%;">OK</button>
+            </div>
+        </div>
+
+        <!-- Floating Install Trigger (Hidden by default, used if triggered outside login) -->
+        <div id="install-trigger" class="install-btn hidden">
+            ⬇️
+        </div>
+
+        <!-- Celebration Final Screen -->
+        <div id="celebration-modal" class="modal hidden">
+            <div class="stars" aria-hidden="true"></div>
+            <canvas id="fireCanvas"></canvas>
+            
+            <!-- fixed completion message -->
+            <div class="center-card">
+                <div class="game-complete-title">✨ You've completed<br>the entire Game ✨</div>
+                <p class="sub-message">1M+ followers • thank you!</p>
+                <div class="small-note">🎈 auto crackers infinite • pop balloons • M mute 🎆</div>
+            </div>
+
+            <div class="magic-cursor" id="magicCursor">
+                <div class="cursor-ring"></div>
+                <div class="cursor-core"></div>
+            </div>
+
+            <div class="hint-text">🚀 automatic infinite crackers • click balloons to pop • [M] mute</div>
+            
+            <div class="celebration-controls">
+                <button id="restart-game-btn" class="primary-btn">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=4"></script>
+    <script src="celebration.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            // Register with update checking
+            navigator.serviceWorker.register('sw.js?v=4')
+                .then(reg => {
+                    console.log('SW registered', reg);
+                    
+                    // Check for updates
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // New version available
+                                console.log('New version available, refreshing...');
+                                if (confirm('New version available! Refresh to update?')) {
+                                    window.location.reload();
+                                }
+                            }
+                        });
+                    });
+                })
+                .catch(err => console.log('SW failed', err));
+            
+            // Handle controller change (when SW updates)
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    refreshing = true;
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
